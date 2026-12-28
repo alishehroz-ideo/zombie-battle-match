@@ -141,7 +141,7 @@
       (function loadTenantIcon() {
         // Keep in step with the GameBull API base used by the game bridge. Edit that, not this — on its own, this only moves the loading-icon
         // lookup and leaves the game itself pointed at the other environment.
-        var DEFAULT_API_BASE = "https://api.g-b.store";   // production
+        var DEFAULT_API_BASE = "https://api.g-b.store";   // staging
         var DEFAULT_GAME_ID  = "ZOMBIE_BATTLE_MATCH";
 
         // Two different clocks. The one that used to exist ABORTED the lookup at 4 s and painted
@@ -341,7 +341,14 @@
           //
           // #0e0e12 must stay identical to the fallback colour in that CSS rule.
           var container = document.querySelector("#unity-container");
-          if (container) container.style.background = "#0e0e12";
+          // DIRECT START: not before the game has drawn its first frame (its boot cover, this same art), or a flat
+          // frame shows in between. The game calls window.gbLoaderDone; the timer is the safety net.
+          window.gbLoaderDone = function () {
+            if (window.gbLoaderDone.done) return;
+            window.gbLoaderDone.done = true;
+            if (container) container.style.background = "#0e0e12";
+          };
+          setTimeout(window.gbLoaderDone, 8000);
 
           resizeCanvas();
 
